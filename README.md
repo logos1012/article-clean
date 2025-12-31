@@ -2,8 +2,8 @@
 
 > AI-powered web clipping content cleaner for Obsidian
 
-[![GitHub release](https://img.shields.io/github/v/release/yourusername/article-clean)](https://github.com/yourusername/article-clean/releases)
-[![License](https://img.shields.io/github/license/yourusername/article-clean)](LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/logos1012/article-clean)](https://github.com/logos1012/article-clean/releases)
+[![License](https://img.shields.io/github/license/logos1012/article-clean)](LICENSE)
 
 Article-Clean은 웹 클리핑한 콘텐츠에서 광고, 사이드바, 푸터 등의 노이즈를 AI로 제거하고, 깔끔한 본문만 남기는 Obsidian 플러그인입니다.
 
@@ -22,12 +22,12 @@ Article-Clean은 웹 클리핑한 콘텐츠에서 광고, 사이드바, 푸터 �
 
 1. [BRAT 플러그인](https://github.com/TfTHacker/obsidian42-brat) 설치
 2. BRAT 설정에서 "Add Beta plugin" 클릭
-3. 다음 URL 입력: `yourusername/article-clean`
+3. 다음 URL 입력: `logos1012/article-clean`
 4. "Add Plugin" 클릭
 
 ### 수동 설치
 
-1. [최신 릴리즈](https://github.com/yourusername/article-clean/releases) 다운로드
+1. [최신 릴리즈](https://github.com/logos1012/article-clean/releases) 다운로드
 2. `main.js`, `manifest.json` 파일을 vault의 `.obsidian/plugins/article-clean/` 폴더에 복사
 3. Obsidian에서 플러그인 활성화
 
@@ -191,7 +191,7 @@ MIT License - 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
 
 ## 📧 문의
 
-문제가 있거나 제안사항이 있으시면 [GitHub Issues](https://github.com/yourusername/article-clean/issues)에 등록해주세요.
+문제가 있거나 제안사항이 있으시면 [GitHub Issues](https://github.com/logos1012/article-clean/issues)에 등록해주세요.
 
 ---
 
