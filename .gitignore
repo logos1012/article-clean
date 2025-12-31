@@ -1,0 +1,35 @@
+node_modules/
+.DS_Store
+*.log
+dist/
+.env
+data.json
+
+# Build outputs
+main.js
+main.js.map
+*.js.map
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+
+# Obsidian vault data (contains API keys)
+.obsidian/
+*.bak
+
+# API keys and secrets
+.env.*
+!.env.example
+secrets.json
+config.local.json
+
+# Test files
+test/
+*.test.ts
+
+# Coverage
+coverage/

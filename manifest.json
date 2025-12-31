@@ -1,0 +1,10 @@
+{
+  "id": "article-clean",
+  "name": "Article-Clean",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "AI를 활용하여 웹 클리핑 콘텐츠에서 기사 본문만 깔끔하게 추출합니다.",
+  "author": "Your Name",
+  "authorUrl": "https://yourwebsite.com",
+  "isDesktopOnly": false
+}

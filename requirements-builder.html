@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article-Clean 플러그인 요구사항 빌더</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .step-description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .option-group {
+            margin-bottom: 25px;
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: block;
+            font-size: 16px;
+        }
+
+        .radio-option, .checkbox-option {
+            display: block;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .radio-option:hover, .checkbox-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .radio-option input, .checkbox-option input {
+            margin-right: 12px;
+        }
+
+        .radio-option.selected, .checkbox-option.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .summary-item {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .summary-item:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .summary-value {
+            color: #666;
+            margin-left: 5px;
+        }
+
+        .result-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 16px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Article-Clean 요구사항 빌더</h1>
+            <p>단계별로 플러그인 기능을 설정하세요</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <!-- Step 1: 핵심 동작 방식 -->
+            <div class="step active" id="step1">
+                <h2 class="step-title">1단계: 핵심 동작 방식</h2>
+                <p class="step-description">플러그인이 언제, 어떻게 작동할지 결정합니다.</p>
+
+                <div class="option-group">
+                    <label class="option-label">실행 트리거</label>
+                    <label class="radio-option">
+                        <input type="radio" name="trigger" value="manual" checked>
+                        <span><strong>수동 실행</strong> - 리본 아이콘 또는 명령어로 실행</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="trigger" value="auto">
+                        <span><strong>자동 감지</strong> - 웹 클리핑 시 자동으로 제안</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">처리할 섹션</label>
+                    <label class="radio-option">
+                        <input type="radio" name="section" value="본문-only" checked>
+                        <span><strong>"## 본문" 섹션만</strong></span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="section" value="multiple-headings">
+                        <span><strong>다양한 제목 지원</strong> - "## 본문", "## Content", "## 내용" 등</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="section" value="entire-note">
+                        <span><strong>전체 노트</strong> - 현재 노트의 모든 내용 처리</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">여러 섹션이 있는 경우</label>
+                    <label class="radio-option">
+                        <input type="radio" name="multiple-sections" value="first" checked>
+                        <span><strong>첫 번째만 처리</strong></span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="multiple-sections" value="all">
+                        <span><strong>모든 섹션 처리</strong></span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="multiple-sections" value="ask">
+                        <span><strong>사용자에게 선택 요청</strong></span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">원본 콘텐츠 처리 방식</label>
+                    <label class="radio-option">
+                        <input type="radio" name="content-handling" value="replace" checked>
+                        <span><strong>원본 교체</strong> - 기존 내용을 정리된 내용으로 교체</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="content-handling" value="append">
+                        <span><strong>새 섹션 추가</strong> - "## 본문 (정리됨)" 섹션을 추가</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="content-handling" value="backup">
+                        <span><strong>백업 후 교체</strong> - 원본을 접힌 섹션에 보관하고 교체</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: AI 모델 설정 -->
+            <div class="step" id="step2">
+                <h2 class="step-title">2단계: AI 모델 설정</h2>
+                <p class="step-description">지원할 AI 모델과 동작 방식을 선택합니다.</p>
+
+                <div class="option-group">
+                    <label class="option-label">OpenAI 모델 (선택)</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="openai-models" value="gpt-4o" checked>
+                        <span><strong>GPT-4o</strong> - 최신 멀티모달 모델 (권장)</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="openai-models" value="gpt-4-turbo">
+                        <span><strong>GPT-4 Turbo</strong> - 고성능 모델</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="openai-models" value="gpt-3.5-turbo">
+                        <span><strong>GPT-3.5 Turbo</strong> - 빠르고 저렴한 모델</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">Anthropic Claude 모델 (선택)</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="claude-models" value="claude-3-5-sonnet" checked>
+                        <span><strong>Claude 3.5 Sonnet</strong> - 최신 고성능 모델 (권장)</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="claude-models" value="claude-3-opus">
+                        <span><strong>Claude 3 Opus</strong> - 최고 성능 모델</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="claude-models" value="claude-3-haiku">
+                        <span><strong>Claude 3 Haiku</strong> - 빠르고 경제적인 모델</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">Google Gemini 모델 (선택)</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="gemini-models" value="gemini-pro" checked>
+                        <span><strong>Gemini Pro</strong> - 범용 모델</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="gemini-models" value="gemini-ultra">
+                        <span><strong>Gemini Ultra</strong> - 최고 성능 모델</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">모델 실패 시 동작</label>
+                    <label class="radio-option">
+                        <input type="radio" name="fallback" value="none" checked>
+                        <span><strong>오류 표시</strong> - 사용자에게 오류 메시지 표시</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="fallback" value="auto">
+                        <span><strong>자동 폴백</strong> - 설정된 다른 모델로 자동 시도</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">비용 경고</label>
+                    <label class="radio-option">
+                        <input type="radio" name="cost-warning" value="always" checked>
+                        <span><strong>항상 표시</strong> - 처리 전 예상 비용 표시</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="cost-warning" value="large">
+                        <span><strong>큰 문서만</strong> - 5000자 이상 문서만</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="cost-warning" value="never">
+                        <span><strong>표시 안 함</strong></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 3: 출력 형식 -->
+            <div class="step" id="step3">
+                <h2 class="step-title">3단계: 출력 형식</h2>
+                <p class="step-description">정리된 콘텐츠가 어떻게 구조화될지 설정합니다.</p>
+
+                <div class="option-group">
+                    <label class="option-label">제목 구조</label>
+                    <label class="radio-option">
+                        <input type="radio" name="title-structure" value="h1-h2-body" checked>
+                        <span><strong>계층 구조</strong> - 제목(# H1), 부제목(## H2), 본문(일반 텍스트)</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="title-structure" value="metadata">
+                        <span><strong>메타데이터 + 본문</strong> - 제목/부제목을 frontmatter에, 본문만 표시</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="title-structure" value="keep-original">
+                        <span><strong>원본 유지</strong> - "## 본문" 제목 유지, 내용만 정리</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">보존할 요소 (여러 개 선택 가능)</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="lists" checked>
+                        <span><strong>목록</strong> - 불릿 포인트, 번호 목록</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="quotes" checked>
+                        <span><strong>인용구</strong> - 블록 인용</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="emphasis" checked>
+                        <span><strong>강조</strong> - 볼드, 이탤릭</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="links" checked>
+                        <span><strong>링크</strong> - 하이퍼링크</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="images">
+                        <span><strong>이미지</strong> - 기사 내 이미지</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="tables">
+                        <span><strong>표</strong> - 테이블</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="preserve" value="code">
+                        <span><strong>코드 블록</strong></span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">메타데이터 추가</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="metadata" value="source-url" checked>
+                        <span><strong>출처 URL</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="metadata" value="cleaned-date" checked>
+                        <span><strong>정리 날짜</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="metadata" value="model-used">
+                        <span><strong>사용된 AI 모델</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="metadata" value="word-count">
+                        <span><strong>단어 수 (원본 vs 정리본)</strong></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 4: 사용자 경험 -->
+            <div class="step" id="step4">
+                <h2 class="step-title">4단계: 사용자 경험</h2>
+                <p class="step-description">처리 과정과 피드백 방식을 설정합니다.</p>
+
+                <div class="option-group">
+                    <label class="option-label">처리 진행 표시</label>
+                    <label class="radio-option">
+                        <input type="radio" name="progress" value="notice" checked>
+                        <span><strong>알림 메시지</strong> - Obsidian 알림으로 진행 상황 표시</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="progress" value="status-bar">
+                        <span><strong>상태바</strong> - 하단 상태바에 진행 표시</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="progress" value="modal">
+                        <span><strong>모달 창</strong> - 진행 바가 있는 모달 표시</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">미리보기 모드</label>
+                    <label class="radio-option">
+                        <input type="radio" name="preview" value="always" checked>
+                        <span><strong>항상 표시</strong> - 적용 전 항상 미리보기</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="preview" value="optional">
+                        <span><strong>선택적</strong> - 설정에서 활성화/비활성화 가능</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="preview" value="never">
+                        <span><strong>사용 안 함</strong> - 바로 적용</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">실행 취소 기능</label>
+                    <label class="radio-option">
+                        <input type="radio" name="undo" value="command" checked>
+                        <span><strong>실행 취소 명령어</strong> - "Article Clean 실행 취소" 명령어 제공</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="undo" value="backup-note">
+                        <span><strong>백업 노트 생성</strong> - 처리 전 백업 노트 자동 생성</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="undo" value="native">
+                        <span><strong>기본 실행 취소</strong> - Obsidian 기본 Ctrl+Z 사용</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">오류 처리</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="error-handling" value="detailed" checked>
+                        <span><strong>상세 오류 메시지</strong> - 오류 원인 명시</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="error-handling" value="retry">
+                        <span><strong>재시도 버튼</strong> - 오류 시 재시도 옵션 제공</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="error-handling" value="log">
+                        <span><strong>오류 로그 저장</strong> - 디버깅을 위한 로그 파일</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">일괄 처리</label>
+                    <label class="radio-option">
+                        <input type="radio" name="batch" value="none">
+                        <span><strong>지원 안 함</strong> - 한 번에 하나의 노트만</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="batch" value="folder" checked>
+                        <span><strong>폴더 일괄 처리</strong> - 선택한 폴더의 모든 노트</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="batch" value="tag">
+                        <span><strong>태그 기반 처리</strong> - 특정 태그가 있는 노트들</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 5: 추가 기능 -->
+            <div class="step" id="step5">
+                <h2 class="step-title">5단계: 추가 기능 및 설정</h2>
+                <p class="step-description">선택적 기능들을 설정합니다.</p>
+
+                <div class="option-group">
+                    <label class="option-label">커스텀 프롬프트</label>
+                    <label class="radio-option">
+                        <input type="radio" name="custom-prompt" value="fixed">
+                        <span><strong>고정 프롬프트</strong> - 개발자가 정의한 프롬프트만 사용</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="custom-prompt" value="customizable" checked>
+                        <span><strong>커스터마이징 가능</strong> - 설정에서 프롬프트 수정 가능</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="custom-prompt" value="templates">
+                        <span><strong>프롬프트 템플릿</strong> - 뉴스/블로그/논문 등 유형별 템플릿</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">언어 감지 및 처리</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="language" value="auto-detect" checked>
+                        <span><strong>자동 언어 감지</strong> - 한국어/영어/일본어 등 자동 인식</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="language" value="translate">
+                        <span><strong>번역 옵션</strong> - 정리와 동시에 번역 가능</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">통계 및 분석</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="stats" value="usage-tracking">
+                        <span><strong>사용량 추적</strong> - API 호출 횟수, 비용 추적</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="stats" value="quality-metrics">
+                        <span><strong>품질 메트릭</strong> - 정리 전/후 단어 수, 압축률 등</span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">특수 콘텐츠 유형 지원</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="content-types" value="news" checked>
+                        <span><strong>뉴스 기사</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="content-types" value="blog">
+                        <span><strong>블로그 포스트</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="content-types" value="academic">
+                        <span><strong>학술 논문</strong></span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="content-types" value="social">
+                        <span><strong>소셜 미디어</strong></span>
+                    </label>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">단축키</label>
+                    <label class="radio-option">
+                        <input type="radio" name="hotkey" value="default">
+                        <span><strong>기본 단축키 없음</strong> - 사용자가 직접 설정</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="hotkey" value="suggested" checked>
+                        <span><strong>권장 단축키 제안</strong> - Ctrl+Shift+C (사용자 변경 가능)</span>
+                    </label>
+                </div>
+
+                <div class="note">
+                    <strong>💡 참고:</strong> 모든 설정은 플러그인 설정 메뉴에서 나중에 변경할 수 있습니다.
+                </div>
+            </div>
+
+            <!-- Step 6: 요약 및 결과 -->
+            <div class="step" id="step6">
+                <h2 class="step-title">✅ 요구사항 요약</h2>
+                <p class="step-description">선택하신 설정을 확인하세요.</p>
+
+                <div class="summary" id="summaryContent">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px; color: #667eea;">📋 상세 요구사항 문서</h3>
+                <div class="result-box" id="resultBox">
+                    <!-- JSON 결과 -->
+                </div>
+
+                <button class="copy-btn" onclick="copyResult()">📋 결과 복사</button>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousStep()" disabled>◀ 이전</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">다음 ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        // 라디오/체크박스 클릭 시 시각적 피드백
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.radio-option').forEach(option => {
+                const radio = option.querySelector('input[type="radio"]');
+                radio.addEventListener('change', function() {
+                    document.querySelectorAll(`input[name="${this.name}"]`).forEach(r => {
+                        r.parentElement.classList.remove('selected');
+                    });
+                    if (this.checked) {
+                        this.parentElement.classList.add('selected');
+                    }
+                });
+
+                if (radio.checked) {
+                    option.classList.add('selected');
+                }
+            });
+
+            document.querySelectorAll('.checkbox-option input').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        this.parentElement.classList.add('selected');
+                    } else {
+                        this.parentElement.classList.remove('selected');
+                    }
+                });
+
+                if (checkbox.checked) {
+                    checkbox.parentElement.classList.add('selected');
+                }
+            });
+        });
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep++;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+
+                if (currentStep === totalSteps) {
+                    generateSummary();
+                    document.getElementById('nextBtn').textContent = '완료';
+                    document.getElementById('nextBtn').onclick = finish;
+                } else {
+                    document.getElementById('nextBtn').textContent = '다음 ▶';
+                }
+
+                document.getElementById('prevBtn').disabled = false;
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+
+                document.getElementById('prevBtn').disabled = currentStep === 1;
+                document.getElementById('nextBtn').textContent = '다음 ▶';
+                document.getElementById('nextBtn').onclick = nextStep;
+
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function getFormData() {
+            const data = {
+                coreOperation: {
+                    trigger: document.querySelector('input[name="trigger"]:checked').value,
+                    sectionToProcess: document.querySelector('input[name="section"]:checked').value,
+                    multipleSections: document.querySelector('input[name="multiple-sections"]:checked').value,
+                    contentHandling: document.querySelector('input[name="content-handling"]:checked').value
+                },
+                aiModels: {
+                    openai: Array.from(document.querySelectorAll('input[name="openai-models"]:checked')).map(el => el.value),
+                    claude: Array.from(document.querySelectorAll('input[name="claude-models"]:checked')).map(el => el.value),
+                    gemini: Array.from(document.querySelectorAll('input[name="gemini-models"]:checked')).map(el => el.value),
+                    fallback: document.querySelector('input[name="fallback"]:checked').value,
+                    costWarning: document.querySelector('input[name="cost-warning"]:checked').value
+                },
+                outputFormat: {
+                    titleStructure: document.querySelector('input[name="title-structure"]:checked').value,
+                    preserveElements: Array.from(document.querySelectorAll('input[name="preserve"]:checked')).map(el => el.value),
+                    metadata: Array.from(document.querySelectorAll('input[name="metadata"]:checked')).map(el => el.value)
+                },
+                userExperience: {
+                    progress: document.querySelector('input[name="progress"]:checked').value,
+                    preview: document.querySelector('input[name="preview"]:checked').value,
+                    undo: document.querySelector('input[name="undo"]:checked').value,
+                    errorHandling: Array.from(document.querySelectorAll('input[name="error-handling"]:checked')).map(el => el.value),
+                    batchProcessing: document.querySelector('input[name="batch"]:checked').value
+                },
+                additionalFeatures: {
+                    customPrompt: document.querySelector('input[name="custom-prompt"]:checked').value,
+                    language: Array.from(document.querySelectorAll('input[name="language"]:checked')).map(el => el.value),
+                    statistics: Array.from(document.querySelectorAll('input[name="stats"]:checked')).map(el => el.value),
+                    contentTypes: Array.from(document.querySelectorAll('input[name="content-types"]:checked')).map(el => el.value),
+                    hotkey: document.querySelector('input[name="hotkey"]:checked').value
+                }
+            };
+            return data;
+        }
+
+        function generateSummary() {
+            const data = getFormData();
+
+            const labels = {
+                trigger: { manual: '수동 실행 (리본/명령어)', auto: '자동 감지' },
+                section: { '본문-only': '"## 본문" 섹션만', 'multiple-headings': '다양한 제목 지원', 'entire-note': '전체 노트' },
+                'multiple-sections': { first: '첫 번째만 처리', all: '모든 섹션 처리', ask: '사용자에게 선택 요청' },
+                'content-handling': { replace: '원본 교체', append: '새 섹션 추가', backup: '백업 후 교체' },
+                fallback: { none: '오류 표시', auto: '자동 폴백' },
+                'cost-warning': { always: '항상 표시', large: '큰 문서만', never: '표시 안 함' },
+                'title-structure': { 'h1-h2-body': '계층 구조', metadata: '메타데이터 + 본문', 'keep-original': '원본 유지' },
+                progress: { notice: '알림 메시지', 'status-bar': '상태바', modal: '모달 창' },
+                preview: { always: '항상 표시', optional: '선택적', never: '사용 안 함' },
+                undo: { command: '실행 취소 명령어', 'backup-note': '백업 노트 생성', native: '기본 실행 취소' },
+                batch: { none: '지원 안 함', folder: '폴더 일괄 처리', tag: '태그 기반 처리' },
+                'custom-prompt': { fixed: '고정 프롬프트', customizable: '커스터마이징 가능', templates: '프롬프트 템플릿' },
+                hotkey: { default: '기본 단축키 없음', suggested: '권장 단축키 제안 (Ctrl+Shift+C)' }
+            };
+
+            let html = '<h3>📋 선택된 설정</h3>';
+
+            html += '<div class="summary-item"><span class="summary-label">실행 방식:</span><span class="summary-value">' + labels.trigger[data.coreOperation.trigger] + '</span></div>';
+            html += '<div class="summary-item"><span class="summary-label">처리 대상:</span><span class="summary-value">' + labels.section[data.coreOperation.sectionToProcess] + '</span></div>';
+            html += '<div class="summary-item"><span class="summary-label">콘텐츠 처리:</span><span class="summary-value">' + labels['content-handling'][data.coreOperation.contentHandling] + '</span></div>';
+
+            const allModels = [...data.aiModels.openai, ...data.aiModels.claude, ...data.aiModels.gemini];
+            html += '<div class="summary-item"><span class="summary-label">지원 모델:</span><span class="summary-value">' + allModels.join(', ') + '</span></div>';
+
+            html += '<div class="summary-item"><span class="summary-label">출력 형식:</span><span class="summary-value">' + labels['title-structure'][data.outputFormat.titleStructure] + '</span></div>';
+            html += '<div class="summary-item"><span class="summary-label">미리보기:</span><span class="summary-value">' + labels.preview[data.userExperience.preview] + '</span></div>';
+            html += '<div class="summary-item"><span class="summary-label">일괄 처리:</span><span class="summary-value">' + labels.batch[data.userExperience.batchProcessing] + '</span></div>';
+            html += '<div class="summary-item"><span class="summary-label">프롬프트:</span><span class="summary-value">' + labels['custom-prompt'][data.additionalFeatures.customPrompt] + '</span></div>';
+
+            document.getElementById('summaryContent').innerHTML = html;
+
+            // JSON 결과
+            document.getElementById('resultBox').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function copyResult() {
+            const resultBox = document.getElementById('resultBox');
+            const text = resultBox.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ 복사됨!';
+                btn.style.background = '#4CAF50';
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#4CAF50';
+                }, 2000);
+            });
+        }
+
+        function finish() {
+            alert('✅ 요구사항 정의가 완료되었습니다!\n\n상세 요구사항을 복사하여 개발자와 공유하세요.');
+        }
+
+        // 초기 진행률 설정
+        updateProgress();
+    </script>
+</body>
+</html>
